@@ -5,7 +5,7 @@ metadata:
     app: agency-service
   name: agency-service
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: agency-service
@@ -28,6 +28,14 @@ spec:
         ports:
           - name: https
             containerPort: 8444
+        readinessProbe:
+          httpGet:
+            path: /api/health/readiness
+            port: https
+            scheme: HTTPS
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 2
         env:
           - name: FLAT_HOST
             value: "flat-service"

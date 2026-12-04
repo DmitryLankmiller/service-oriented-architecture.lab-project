@@ -6,5 +6,5 @@ keytool -genkeypair \
     -keystore flat-service.p12 \
     -storetype pkcs12 \
     -dname "CN=localhost" \
-    -ext san=dns:localhost,ip:127.0.0.1 \
+    -ext san=dns:localhost,ip:127.0.0.1,dns:flat-service \
     -v

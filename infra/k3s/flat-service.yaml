@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: flat-service
+  name: flat-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flat-service
+  template:
+    metadata:
+      labels:
+        app: flat-service
+    spec:
+      containers:
+      - image: flat-service:latest
+        name: flat-service
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DB_URL
+          value: jdbc:postgresql://postgres:5432/app_db
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: DB_PASSWORD
+        - name: HTTPS_PORT
+          value: "8444"
+        - name: TLS_KEYSTORE_PATH
+          value: "file:/etc/tls/flat-service.p12"
+        - name: TLS_KEYSTORE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: TLS_KEYSTORE_PASSWORD
+              name: flat-service-tls
+        volumeMounts:
+          - name: tls
+            mountPath: /etc/tls
+            readOnly: true
+      volumes:
+        - name: tls
+          secret:
+            secretName: flat-service-tls
+            items:
+              - key: flat-service.p12
+                path: flat-service.p12

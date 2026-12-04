@@ -18,6 +18,13 @@ spec:
       - image: flat-service:latest
         name: flat-service
         imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "1"
+            memory: "1Gi"
         env:
         - name: DB_URL
           value: jdbc:postgresql://postgres:5432/app_db

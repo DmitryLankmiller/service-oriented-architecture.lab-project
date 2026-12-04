@@ -6,6 +6,8 @@ metadata:
   name: postgres
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: postgres
@@ -17,6 +19,13 @@ spec:
       containers:
       - image: postgres:17
         name: postgres
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "1"
+            memory: "1Gi"
         env:
         - name: POSTGRES_DB
           value: app_db

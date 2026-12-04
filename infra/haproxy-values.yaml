@@ -1,0 +1,11 @@
+controller:
+  ingressClass: haproxy
+  ingressClassResource:
+    enabled: true
+  service:
+    type: ClusterIP
+    enablePorts:
+      http: false
+      quic: false
+      stat: false
+      admin: false

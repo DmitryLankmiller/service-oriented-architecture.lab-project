@@ -44,7 +44,7 @@ spec:
           - name: FLAT_CONTEXT_PATH
             value: "api"
           - name: FLAT_PUBLIC_URL
-            value: "https://localhost:8444/api"
+            value: "/api"
           - name: HTTPS_PORT
             value: "8444"
           - name: TLS_KEYSTORE_PATH
@@ -86,6 +86,9 @@ apiVersion: v1
 kind: Service
 metadata:
   name: agency-service
+  annotations:
+    haproxy.org/server-ssl: "true"
+    haproxy.org/server-ca: "default/agency-proxy-ca"
 spec:
   type: ClusterIP
   selector:

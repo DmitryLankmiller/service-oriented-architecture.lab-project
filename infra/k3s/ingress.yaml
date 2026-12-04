@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: soa-api
+spec:
+  ingressClassName: haproxy
+  tls:
+    - hosts:
+        - localhost
+      secretName: soa-ingress-tls
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /api/agency
+            pathType: Prefix
+            backend:
+              service:
+                name: agency-service
+                port:
+                  number: 443
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: flat-service
+                port:
+                  number: 443

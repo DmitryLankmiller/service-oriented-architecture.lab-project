@@ -1,2 +1,4 @@
 *.env
 *.password
+*.p12
+*.crt

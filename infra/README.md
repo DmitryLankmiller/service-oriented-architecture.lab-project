@@ -86,4 +86,15 @@ kubectl --context k3d-soa create secret generic agency-service-truststore \
 k3d image import agency-service:latest -c soa
 kubectl --context k3d-soa apply -f infra/k3s/agency-service.yaml
 
+# Проброс портов
+kubectl --context k3d-soa -n haproxy-controller \
+  port-forward deployment/haproxy-kubernetes-ingress 9443:8443 19024:1024
+
+# Запуск нагрузки
+SSL_CERT_FILE=ingress.crt k6 run k6/agency.js
+
+# Проверка во время нагрузки
+kubectl --context k3d-soa get pods -l soa-component=agency -w
+kubectl --context k3d-soa describe pods -l app=agency-weak
+
 ```

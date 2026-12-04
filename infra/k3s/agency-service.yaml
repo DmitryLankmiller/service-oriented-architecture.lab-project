@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: agency-service
+  name: agency-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agency-service
+  template:
+    metadata:
+      labels:
+        app: agency-service
+    spec:
+      containers:
+      - image: agency-service:latest
+        name: agency-service
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "1"
+            memory: "1Gi"
+        ports:
+          - name: https
+            containerPort: 8444
+        env:
+          - name: FLAT_HOST
+            value: "flat-service"
+          - name: FLAT_PORT
+            value: "443"
+          - name: FLAT_CONTEXT_PATH
+            value: "api"
+          - name: FLAT_PUBLIC_URL
+            value: "https://localhost:8444/api"
+          - name: HTTPS_PORT
+            value: "8444"
+          - name: TLS_KEYSTORE_PATH
+            value: "file:/etc/tls/server/agency-service.p12"
+          - name: TLS_KEYSTORE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: agency-service-tls
+                key: TLS_KEYSTORE_PASSWORD
+          - name: TLS_TRUSTSTORE_PATH
+            value: "file:/etc/tls/client/agency-truststore.p12"
+          - name: TLS_TRUSTSTORE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: agency-service-truststore
+                key: TLS_TRUSTSTORE_PASSWORD
+        volumeMounts:
+          - name: server-tls
+            mountPath: /etc/tls/server
+            readOnly: true
+          - name: client-truststore
+            mountPath: /etc/tls/client
+            readOnly: true
+      volumes:
+        - name: server-tls
+          secret:
+            secretName: agency-service-tls
+            items:
+              - key: agency-service.p12
+                path: agency-service.p12
+        - name: client-truststore
+          secret:
+            secretName: agency-service-truststore
+            items:
+              - key: agency-truststore.p12
+                path: agency-truststore.p12
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agency-service
+spec:
+  type: ClusterIP
+  selector:
+    app: agency-service
+  ports:
+    - name: https
+      port: 443
+      targetPort: https

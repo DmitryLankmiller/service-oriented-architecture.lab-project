@@ -73,5 +73,17 @@ content-length: 8
 
 <flats/>%
 
+# Создание секретов для agency-service:
+kubectl --context k3d-soa create secret generic agency-service-tls \
+  --from-file=agency-service.p12=./agency-service.p12 \
+  --from-file=TLS_KEYSTORE_PASSWORD=./agency-keystore.password
+
+kubectl --context k3d-soa create secret generic agency-service-truststore \
+  --from-file=agency-truststore.p12=./agency-truststore.p12 \
+  --from-file=TLS_TRUSTSTORE_PASSWORD=./agency-truststore.password
+
+# Импорт образа angency-service и его запуск
+k3d image import agency-service:latest -c soa
+kubectl --context k3d-soa apply -f infra/k3s/agency-service.yaml
 
 ```

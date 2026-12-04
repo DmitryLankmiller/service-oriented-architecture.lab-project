@@ -51,3 +51,16 @@ spec:
             items:
               - key: flat-service.p12
                 path: flat-service.p12
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flat-service
+spec:
+  type: ClusterIP
+  selector:
+    app: flat-service
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8444
